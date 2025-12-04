@@ -7,50 +7,65 @@ A Cloud-Connected Embedded System Using ESP32-S3, AWS IoT Core, Lambda, DynamoDB
 
 ---
 
+## 💡 Solution Overview
+
+**Automated Monitoring**  
+24/7 soil moisture, temperature & humidity tracking
+
+**Smart Watering**  
+Waters automatically when plants need it
+
+**Remote Control**  
+Check and water plants from anywhere
+
+**Peace of Mind**  
+Plants survive vacations and busy periods
+
+✅ **No dead plants**  
+✅ **Water conservation**  
+✅ **Saves time**  
+✅ **Easy to use**
+
+---
 
 ## 📋 Table of Contents
 - [Executive Summary](#executive-summary)
 - [System Architecture](#system-architecture-overview)
 - [Hardware Components](#hardware-components)
-- [Firmware Overview](#firmware-overview-esp32-s3)
+- [Firmware Overview](#firmware-overview)
 - [Cloud Backend](#cloud-backend)
-- [Data Model](#dynamodb-data-model)
-- [Web Dashboard](#amplify--react-vite-dashboard)
-- [Discored Notification](#Discored-Notification)
+- [Data Model](#data-model)
+- [Web Dashboard](#web-dashboard)
+- [Discord Notifications](#discord-notifications)
 - [Provisioning Features](#provisioning-features)
-- [Scalability](#Scalability)
+- [Scalability](#scalability)
 - [Future Enhancements](#future-enhancements)
+- [Repositories](#repositories)
 - [License](#license)
 
 ---
-## 📦 Main Repositories
-- **[Firmware](https://github.com/samuelembaye/Plant_Embedded_iot)** - ESP32-S3 firmware source
-- **[Amplify Dashboard](https://github.com/samuelembaye/WindowBloom)** - React web application
+
 ## 🚀 Executive Summary
 
-**WindowBloom** is an IoT-enabled plant-care automation system designed to monitor soil moisture, temperature, and humidity while managing watering through electronically-controlled valves and a pump system.
+**WindowBloom** is an IoT-enabled plant-care automation system that monitors soil moisture, temperature, and humidity while managing watering through electronically-controlled valves and a pump system.
 
-The solution integrates:
-1. **Embedded system** (ESP32-S3 DevKitC)
-2. **Environmental sensors** (HTU21D)
-3. **Analog soil-moisture sensing**
-4. **12V water pump & 12V irrigation valves**
-5. **AWS IoT Core** for secure device connectivity
-6. **AWS Lambda** for ingestion and data transformation
-7. **DynamoDB** for real-time and historical storage
-8. **AWS Amplify + React (Vite)** for a modern cloud dashboard
+**Technology Stack:**
+- **Hardware**: ESP32-S3, HTU21D sensor, soil moisture sensor, 12V pump/valves
+- **Cloud**: AWS IoT Core, Lambda, DynamoDB, S3
+- **Frontend**: React (Vite) + AWS Amplify
 
-The architecture supports multi-device setups, secure provisioning, and trusted-user registration, allowing customers to add devices to their account via a guided onboarding flow.
+Supports multi-device setups, secure provisioning, and trusted-user registration via guided onboarding.
 
 ---
 
-## 🏗️ System Architecture Overview
+## 🏗️ System Architecture
 
-![System Architecture](Architecture.png)
+![System Architecture](./bilder/Architecture.png)
 
 ---
 
 ## 🔧 Hardware Components
+
 | Component | Description |
 |-----------|-------------|
 | **Microcontroller** | ESP32-S3 DevKitC |
@@ -62,14 +77,14 @@ The architecture supports multi-device setups, secure provisioning, and trusted-
 
 ---
 
-## 💾 Firmware Overview (ESP32-S3)
+## 💾 Firmware Overview
 
 | Module | Purpose |
 |--------|---------|
 | `mqtt_comm.c` | MQTT connection & state publishing |
 | `htu21.c` | Temperature & humidity readings |
 | `analog.c` | Soil moisture sampling |
-| `watering.c` | Pump & valve control logic |
+| `watering.c` | Pump & valve control |
 | `plant_system.c` | Business logic & decision making |
 | `wifi_manager.c` | Provisioning & Wi-Fi onboarding |
 
@@ -77,102 +92,105 @@ The architecture supports multi-device setups, secure provisioning, and trusted-
 
 ## ☁️ Cloud Backend
 
-### AWS IoT Core
-- Secure MQTT communication using X.509 certificates
+**AWS IoT Core**
+- Secure MQTT communication with X.509 certificates
 - Device shadow for state management
 - Rule Engine for data routing
 
-### AWS Lambda Functions
+**AWS Lambda Functions**
 - **Ingestion Handler**: Processes incoming sensor data
-- **Watering Controller**: Handles manual/automated watering commands
-- **Provisioning Service**: Manages device registration
+- **Watering Controller**: Manages watering commands
+- **Provisioning Service**: Handles device registration
 
-### Data Storage
-- **DynamoDB**: Real-time plant states and recent history
-- **Amazon S3**: Long-term cold storage for historical data
-
----
-
-## 🗄️ DynamoDB Data Model
-
-### `WindowBloomState`
-| Key | Type | Description |
-|-----|------|-------------|
-| `device_id` | Partition Key | Unique device identifier |
-| `aws_timestamp` | Sort Key | ISO 8601 timestamp |
-
-### `WindowBloomPlantState`
-| Key | Type | Description |
-|-----|------|-------------|
-| `device_id+plant_id` | Partition Key | Composite key |
-| `timestamp` | Sort Key | Measurement time |
-
-### `WindowBloomHistory`
-| Key | Type | Description |
-|-----|------|-------------|
-| `device_id` | Partition Key | Device identifier |
-| `timestamp` | Sort Key | Historical entry time |
-
-### `WindowBloomPlantHistory`
-| Key | Type | Description |
-|-----|------|-------------|
-| `device_id+plant_id` | Partition Key | Composite key |
-| `timestamp` | Sort Key | Plant-specific history |
+**Data Storage**
+- **DynamoDB**: Real-time states and recent history
+- **Amazon S3**: Long-term cold storage
 
 ---
 
-## 🖥️ Amplify + React (Vite) Dashboard
+## 🗄️ Data Model
+
+**Tables:**
+- `WindowBloomState` - Device states (device_id + timestamp)
+- `WindowBloomPlantState` - Plant-specific states
+- `WindowBloomHistory` - Device history
+- `WindowBloomPlantHistory` - Plant-specific history
+
+**Features:**
+- Composite keys for efficient queries
+- TTL for automatic data cleanup
+- Optimized for time-series data access
+
+---
+
+## 🖥️ Web Dashboard
 
 ![Main Dashboard](./bilder/main_dash_board.jpg)
 ![Plant Configuration](./bilder/plant_config.jpg)
 
-## Discored Notification
-![Plant Configuration](./bilder/discord.jpg)
-### Features
-- ✅ **Real-time plant moisture charts**
-- ✅ **Temperature & humidity monitoring**
-- ✅ **Watering history timeline**
-- ✅ **Manual watering controls**
-- ✅ **Device provisioning page**
-- ✅ **User authentication (Cognito)**
+**Features:**
+- ✅ Real-time plant moisture charts
+- ✅ Temperature & humidity monitoring
+- ✅ Watering history timeline
+- ✅ Manual watering controls
+- ✅ Device provisioning
+- ✅ User authentication (Cognito)
+
+---
+
+## 🔔 Discord Notifications
+
+![Discord Notifications](./bilder/discord.jpg)
+
+Receive alerts for:
+- Low soil moisture levels
+- Successful watering events
+- System status updates
+- Device connectivity issues
 
 ---
 
 ## 🔒 Provisioning Features
-- ✔ Device bound to a single trusted user
-- ✔ Secure X.509 certificate distribution
-- ✔ Automatic AWS IoT Policy attachment
-- ✔ Prevents unauthorized devices from publishing state
+
+- Device bound to single trusted user
+- Secure X.509 certificate distribution
+- Automatic AWS IoT Policy attachment
+- Prevents unauthorized device publishing
 
 ---
+
 ## 📈 Scalability
 
-**Design for Scale:**
+**Designed for Scale:**
 - Certificate-based provisioning supports unlimited devices
 - Lambda auto-scales with demand
-- DynamoDB on-demand capacity
-- Multi-region capable
+- DynamoDB on-demand capacity mode
+- Multi-region capable architecture
 
 **Cost Optimization:**
-- Message aggregation (reduce IoT Core messages)
+- Message aggregation reduces IoT Core usage
 - S3 for archival (lower cost than DynamoDB)
-- TTL on DynamoDB items for auto-cleanup
-- Efficient query patterns with composite keys
----
+- TTL on DynamoDB for automatic cleanup
+- Efficient query patterns
 
+---
 
 ## 🚀 Future Enhancements
-- **Automatic over-the-air firmware updates**
-- **Multi-tenant organization support**
-- **Machine-learning watering predictions**
-- **Battery-powered variant**
-- **Mobile application (React Native)**
-- **Weather integration for smart watering**
-- **Plant species database with care profiles**
+
+- Automatic OTA firmware updates
+- Multi-tenant organization support
+- Machine-learning watering predictions
+- Battery-powered variant
+- Mobile application (React Native)
+- Weather integration for smart watering
+- Plant species database with care profiles
 
 ---
 
+## 📦 Repositories
 
+- **[Firmware](https://github.com/samuelembaye/Plant_Embedded_iot)** - ESP32-S3 firmware
+- **[Web Dashboard](https://github.com/samuelembaye/WindowBloom)** - React application
 
 ---
 
@@ -182,20 +200,8 @@ MIT License
 
 Copyright (c) 2024 WindowBloom
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
