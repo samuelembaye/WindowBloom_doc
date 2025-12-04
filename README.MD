@@ -16,7 +16,9 @@ A Cloud-Connected Embedded System Using ESP32-S3, AWS IoT Core, Lambda, DynamoDB
 - [Cloud Backend](#cloud-backend)
 - [Data Model](#dynamodb-data-model)
 - [Web Dashboard](#amplify--react-vite-dashboard)
+- [Discored Notification](#Discored-Notification)
 - [Provisioning Features](#provisioning-features)
+- [Scalability](#Scalability)
 - [Future Enhancements](#future-enhancements)
 - [License](#license)
 
@@ -124,6 +126,8 @@ The architecture supports multi-device setups, secure provisioning, and trusted-
 ![Main Dashboard](./bilder/main_dash_board.jpg)
 ![Plant Configuration](./bilder/plant_config.jpg)
 
+## Discored Notification
+![Plant Configuration](./bilder/discord.jpg)
 ### Features
 - ✅ **Real-time plant moisture charts**
 - ✅ **Temperature & humidity monitoring**
@@ -141,6 +145,21 @@ The architecture supports multi-device setups, secure provisioning, and trusted-
 - ✔ Prevents unauthorized devices from publishing state
 
 ---
+## 📈 Scalability
+
+**Design for Scale:**
+- Certificate-based provisioning supports unlimited devices
+- Lambda auto-scales with demand
+- DynamoDB on-demand capacity
+- Multi-region capable
+
+**Cost Optimization:**
+- Message aggregation (reduce IoT Core messages)
+- S3 for archival (lower cost than DynamoDB)
+- TTL on DynamoDB items for auto-cleanup
+- Efficient query patterns with composite keys
+---
+
 
 ## 🚀 Future Enhancements
 - **Automatic over-the-air firmware updates**
